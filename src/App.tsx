@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import {  useRef, useState } from "react";
 import QRCode from "qrcode";
 import { saveAs } from "file-saver";
 import "./App.css";
@@ -24,9 +24,6 @@ const App = () => {
     });
   };
 
-  // useEffect(() => {
-  //   renderQR();
-  // }, [text, qrColor, bgColor, size]);
 
   const downloadQR = () => {
     if (!canvasRef.current) return;
@@ -37,7 +34,7 @@ const App = () => {
 
   return (
     <div className="container">
-    
+      {/* Chap panel */}
       <div className="panel left">
         <h1>QR Code Generator</h1>
         <p className="subtitle">Create custom QR Codes with colors and logos.</p>
@@ -71,7 +68,7 @@ const App = () => {
           </div>
         </div>
 
-        <label className="label">O`lcham: {size}px</label>
+        <label className="label">O‘lcham: {size}px</label>
         <input
           className="range"
           type="range"
@@ -87,7 +84,7 @@ const App = () => {
         </button>
       </div>
 
-      
+      {/* O‘ng panel */}
       <div className="panel right">
         <h2>Live Preview</h2>
         <div className="preview">
