@@ -1,49 +1,101 @@
-import { Card } from './components/card.tsx'
+import { useEffect, useRef, useState } from "react";
+import QRCode from "qrcode";
+import { saveAs } from "file-saver";
+import "./App.css";
 
-export default function App() {
-  const items = [
-    {
-      title: 'Macchiato',
-      description: 'Espresso with a dollop of foam. Bold and smooth.',
-      imageUrl: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?q=80&w=1200',
-      badge: 'New',
-      variant: 'elevated' as const,
-    },
-    {
-      title: 'Cappuccino',
-      description: 'Foamy and balanced. A café classic.',
-      imageUrl: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=1200',
-      badge: 'Popular',
-      variant: 'soft' as const,
-    },
-    {
-      title: 'Americano',
-      description: 'Clean and bright. Perfect for focus.',
-      imageUrl: 'https://images.unsplash.com/photo-1511920170033-f8396924c348?q=80&w=1200',
-      variant: 'outline' as const,
-    },
-  ]
+const App = () => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const [text, setText] = useState("https://tool.nosirjonov.uz");
+  const [qrColor, setQrColor] = useState("#000000");
+  const [bgColor, setBgColor] = useState("#ffffff");
+  const [size, setSize] = useState(350);
+
+  const renderQR = async () => {
+    if (!canvasRef.current) return;
+    await QRCode.toCanvas(canvasRef.current, text || " ", {
+      width: size,
+      margin: 2,
+      color: {
+        dark: qrColor,
+        light: bgColor,
+      },
+      errorCorrectionLevel: "H",
+    });
+  };
+
+  // useEffect(() => {
+  //   renderQR();
+  // }, [text, qrColor, bgColor, size]);
+
+  const downloadQR = () => {
+    if (!canvasRef.current) return;
+    canvasRef.current.toBlob((blob) => {
+      if (blob) saveAs(blob, "qr-code.png");
+    });
+  };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-black p-6">
-      <header className="mb-6">
-        <h1 className="text-2xl font-700 text-gray-900 dark:text-gray-100">Menu</h1>
-        <p className="text-sm text-gray-600 dark:text-gray-400">Pick your favorite.</p>
-      </header>
+    <div className="container">
+    
+      <div className="panel left">
+        <h1>QR Code Generator</h1>
+        <p className="subtitle">Create custom QR Codes with colors and logos.</p>
 
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((item, idx) => (
-          <Card
-            key={idx}
-            title={item.title}
-            description={item.description}
-            imageUrl={item.imageUrl}
-            badge={item.badge}
-            variant={item.variant}
-            clickable="link"
-          />
-        ))}
+        <label className="label">URL yoki matn</label>
+        <input
+          className="input"
+          type="text"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
+
+        <div className="grid">
+          <div>
+            <label className="label">QR rangi</label>
+            <input
+              className="input"
+              type="color"
+              value={qrColor}
+              onChange={(e) => setQrColor(e.target.value)}
+            />
+          </div>
+          <div>
+            <label className="label">Fon rangi</label>
+            <input
+              className="input"
+              type="color"
+              value={bgColor}
+              onChange={(e) => setBgColor(e.target.value)}
+            />
+          </div>
+        </div>
+
+        <label className="label">O`lcham: {size}px</label>
+        <input
+          className="range"
+          type="range"
+          min={150}
+          max={800}
+          step={10}
+          value={size}
+          onChange={(e) => setSize(Number(e.target.value))}
+        />
+
+        <button className="btn" onClick={downloadQR}>
+          Download PNG
+        </button>
+      </div>
+
+      
+      <div className="panel right">
+        <h2>Live Preview</h2>
+        <div className="preview">
+          <canvas ref={canvasRef}></canvas>
+        </div>
       </div>
     </div>
-  )
-}
+  );
+};
+
+export default App;
